@@ -115,7 +115,6 @@
     .qty { display: inline-flex; align-items: center; border: 1px solid var(--red); border-radius: 10px; overflow: hidden; }
     .qty button { background: var(--red); border: 0; width: 34px; height: 36px; font-size: 18px; font-weight: 700; cursor: pointer; color: #fff; }
     .qty span { min-width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .soon-tag { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; }
     .soon-pill {
       display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; margin-right: 10px;
       padding: 6px 12px; border-radius: 999px;
@@ -183,6 +182,7 @@
     .credit a:hover { color: var(--red-2); }
 
     @media (max-width: 560px) {
+      .toolbar { position: static; } /* a sticky search bar takes a quarter of a phone screen */
       .brand small { display: none; }
       .lede { font-size: 16px; }
       .kit .btn { width: 100%; }
@@ -382,7 +382,7 @@
     }
 
     function controlFor(p) {
-      if (COMING_SOON) return `<span class="soon-tag">Coming soon</span>`;
+      if (COMING_SOON) return "";
       const q = cart[p.id] || 0;
       if (!q) return `<button type="button" class="add" data-add="${p.id}">Add</button>`;
       return `<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.name)}">−</button><span aria-live="polite">${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.name)}">+</button></div>`;
@@ -395,7 +395,7 @@
         ${p.badge && !COMING_SOON ? `<span class="badge">${p.badge}</span>` : ""}
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc)}</p>
-        <div class="card-foot">${price}<span data-ctrl="${p.id}">${controlFor(p)}</span></div>
+        ${COMING_SOON ? "" : `<div class="card-foot">${price}<span data-ctrl="${p.id}">${controlFor(p)}</span></div>`}
       </article>`;
     }
 
@@ -460,10 +460,19 @@
       if (t.dataset.add) setQty(t.dataset.add, 1);
       else if (t.dataset.inc) setQty(t.dataset.inc, (cart[t.dataset.inc] || 0) + 1);
       else if (t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec] || 0) - 1);
-      else if (t.dataset.cat) { activeCat = t.dataset.cat; renderCats(); renderCatalogue(); }
+      else if (t.dataset.cat) { activeCat = t.dataset.cat; renderCats(); renderCatalogue(); revealCatalogue(); }
     });
 
-    $("search").addEventListener("input", (e) => { query = e.target.value; renderCatalogue(); });
+    $("search").addEventListener("input", (e) => { query = e.target.value; renderCatalogue(); revealCatalogue(); });
+
+    // After filtering, if the reader is scrolled past the top of the list, bring the first
+    // section title back into view just below the sticky header.
+    function revealCatalogue() {
+      const tb = document.querySelector(".toolbar");
+      const header = getComputedStyle(tb).position === "sticky" ? tb.getBoundingClientRect().bottom : document.querySelector(".nav").getBoundingClientRect().bottom;
+      const y = $("catalogue").getBoundingClientRect().top + scrollY - header - 8;
+      if (scrollY > y) scrollTo({ top: y });
+    }
 
     $("addKit").addEventListener("click", () => {
       if (COMING_SOON) {
@@ -522,5 +531,9 @@
     renderCatalogue();
     renderCartBar();
   </script>
+  <!-- Christmas decorations (absolute URL: this page is served from shop.clocutz.org). Switch off after Jan 6. -->
+  <script src="https://clocutz.org/christmas.js" defer></script>
+  <!-- Clip, the mascot tour guide (absolute URL: served from shop.clocutz.org). -->
+  <script src="https://clocutz.org/guide.js" defer></script>
 </body>
 </html>
