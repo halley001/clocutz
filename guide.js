@@ -10,10 +10,10 @@
   const TOURS = {
     main: [
       { target: null, text: "Hey, I'm Clip! Want a quick tour of the Clocutz site? It takes about 20 seconds." },
-      { target: ".hero", text: "This is Clocutz, home of Ola Clovis and the 120-hour hairdressing marathon attempt in Buea." },
+      { target: ".hero", text: "This is Clocutz Magic Touch in Buea, home of barber Ola Clovis." },
       { target: "#book", text: "Book your next cut here: pick a day and time, and your booking goes straight to the shop on WhatsApp." },
-      { target: "#event", text: "Here are the key facts: when, where, who and the goal." },
-      { target: "#shop", text: "This is the barbershop in Buea, with directions and a phone number." },
+      { target: "#shop", text: "Find the shop here, with directions and a phone number." },
+      { target: "#event", text: "In November, Ola Clovis took on a 120-hour hairdressing marathon record attempt. Here are the details." },
       { target: ".nav a[href*='shop.clocutz.org']", text: "Barber supplies are coming soon. Tap Shop to have a look." },
       { target: "#contact", text: "Partnership or sponsorship ideas? Reach the Clocutz team here. That's the tour!" },
     ],
